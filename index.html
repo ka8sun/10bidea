@@ -33,8 +33,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pill{flex:1;min-height:36px;padding:0 4px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .pill:hover{background:var(--soft)}
 .pill.done{background:var(--acs);color:var(--ac);font-weight:700}
-.pill .n{font-size:12px;opacity:.85}
-@media(max-width:440px){.top .in{gap:2px}.pill{font-size:13px;padding:0 2px}.pill .n{display:none}}
+.pill .n{font-size:12px}
+.pill .n:empty{display:none}
+@media(max-width:440px){.top .in{gap:2px}.pill{font-size:13px;padding:0 2px;gap:2px}}
 
 /* 見出しと説明 */
 h1{font:700 clamp(24px,6vw,32px)/1.3 "Noto Sans JP",sans-serif;margin:28px 0 8px;letter-spacing:.01em}
@@ -277,7 +278,7 @@ function refresh(){
   const v=get();
   F.forEach(k=>$('f_'+k).classList.toggle('filled',!!v[k]));
   const mine=k=>v[k]&&!$('f_'+k).dataset.draft;
-  Object.entries(GROUPS).forEach(([id,ks])=>{const d=ks.filter(mine).length;$(id).textContent=d===ks.length?'済':d?d+'/'+ks.length:'';$(id).parentElement.classList.toggle('done',d===ks.length)});
+  Object.entries(GROUPS).forEach(([id,ks])=>{const d=ks.filter(mine).length;$(id).textContent=d===ks.length?'✓':'';$(id).parentElement.classList.toggle('done',d===ks.length)});
   $('aWhy').textContent=strip(v.why)||'理由';
   $('aCon').textContent=v.concl.replace(/[。！!]$/,'')||'結論';
   const all=[v.theme,v.concl,v.why,v.prem].join(' ');
