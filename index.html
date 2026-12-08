@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4f0">
+<title>前提ひっくり返しノート</title>
+<meta name="claude:search" content="ビジネスアイデアを生み出すための論理的思考の練習ノート。結論を一文で書き、隠れた前提を探し、前提を逆にする3ステップを色分けされたカードに沿って埋め、ビジネスの仮説とやらないこと、既存サービスと広がっていない理由、100年続くかの問いまで書き出す。スマホ向けで、上部に進み具合、下部に保存とコピーのボタンがある。記録は保存でき、30日の練習状況を点で表示する。ワークシート、思考ドリル、ロジカルシンキング練習帳に近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Z世代に届く、軽くて強い言葉。スマホで片手で書ける
+   IDEA: ステップごとに色の違う付箋カードを上から順に埋める
+   PICTURE: 黒い太線と影のステッカー風カード5枚。下に黒い操作バー、保存はライム
+   COLOUR/TYPE: ①青 ②紫 ③緑 ◎朱。紙は白、地は温かい白。Noto Sans JP
+   LAYOUT: 1カラム。上部に固定の進み具合、下部に固定の保存ボタン */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#151311);--ink:light-dark(#1a1714,#eeeae4);--mute:light-dark(#625c54,#aaa39a);--paper:light-dark(#fff,#211e1b);--rule:light-dark(#e0dbd3,#3a3632);--field:light-dark(#fff,#1a1816);
+--c1:light-dark(#185FA5,#85B7EB);--b1:light-dark(#E6F1FB,#10263d);--c2:light-dark(#534AB7,#AFA9EC);--b2:light-dark(#EEEDFE,#231f4f);--c3:light-dark(#0F6E56,#5DCAA5);--b3:light-dark(#E1F5EE,#0b3027);--c4:light-dark(#C8371E,#F0997B);--b4:light-dark(#FAECE7,#3a1f18);--c5:light-dark(#8A5A00,#EFB54A);--b5:light-dark(#FAEEDA,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 24px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+.top .in{max-width:720px;margin:0 auto;display:flex;gap:6px;align-items:center}
+.pill{flex:1;min-height:40px;padding:0 4px;border-radius:999px;border:1.5px solid var(--k);background:var(--paper);color:var(--k);font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;transition:background .25s,color .25s}
+.pill.done{background:var(--k);color:var(--paper)}
+.pill .n{font-size:12px;font-weight:400;opacity:.85}
+.pill{white-space:nowrap}
+@media(max-width:440px){.top .in{gap:4px}.pill{font-size:13px;padding:0 2px;gap:2px}.pill .n{display:none}}
+</style>
+<nav class="top" aria-label="進み具合">
+  <div class="in">
+    <button class="pill" style="--k:var(--c1)" data-go="s1">① 結論<span class="n" id="n1"></span></button>
+    <button class="pill" style="--k:var(--c2)" data-go="s2">② 前提<span class="n" id="n2"></span></button>
+    <button class="pill" style="--k:var(--c3)" data-go="s3">③ 逆に<span class="n" id="n3"></span></button>
+    <button class="pill" style="--k:var(--c4)" data-go="s4">④ 仮説<span class="n" id="n4"></span></button>
+    <button class="pill" style="--k:var(--c5)" data-go="s5">⑤ 続く<span class="n" id="n5"></span></button>
+  </div>
+</nav>
+
+<div class="wrap">
+<style>
+h1{font:900 clamp(28px,7vw,42px)/1.15 "Noto Sans JP",sans-serif;margin:22px 0 6px;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--b4) 62%)}
+.lead{color:var(--mute);margin:0 0 16px;font-size:15px}
+.truths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.truths div{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;border:1px solid var(--rule);color:var(--mute)}
+.truths b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.truths .on{background:var(--b2);border-color:var(--c2);color:var(--c2)}
+.truths .on b{color:var(--c2)}
+.howto{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:6px 14px;margin:0 0 14px;font-size:15px}
+.howto summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.howto ol{margin:4px 0 6px;padding-left:1.3em}.howto li{margin:4px 0}
+.howto p{margin:6px 0 8px;color:var(--mute);font-size:13px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.tools button{font-size:14px;padding:0 6px}
+@media(max-width:600px){.truths{grid-template-columns:1fr}.truths div{display:flex;gap:10px;align-items:baseline}.truths b{flex:none;margin:0}}
+</style>
+<h1>前提ひっくり返し<em>ノート</em></h1>
+<p class="lead">みんなの「当たり前」、ほんとに当たり前？<br>隠れた前提をひっくり返して、ビジネスのタネにする。<span class="tag">1日1テーマ</span><span class="tag">5分でOK</span></p>
+<div class="truths">
+  <div><b>① 出遅れない</b>みんなが追う前に動く</div>
+  <div class="on"><b>② 気づく</b>ここで鍛えるのはコレ</div>
+  <div><b>③ 絞る</b>やらないことを決める</div>
+</div>
+<details class="howto">
+  <summary>はじめての人へ：30秒でわかる使い方</summary>
+  <ol>
+    <li>「例を見る：ラーメン」を押して、完成形を眺めます。</li>
+    <li>下の「リセット」を2回押し、今日見たニュースや誰かの意見を1つ選び、色のカードを上から順に書きます。</li>
+    <li>迷ったら「下書き」ボタンで案を出します。</li>
+    <li>点線で囲まれた灰色の文字は下書きです。タップすると消えて、うすく見えたまま自分の言葉で書けます。何も書かずに離れると、下書きに戻ります。</li>
+    <li>下の「保存する」で記録が残り、入力欄は白紙に戻ります。「コピー」でLINEやメール、Slackに貼れます。</li>
+  </ol>
+  <p>インターネットにつながなくても動きます。記録は開いた人のブラウザの中だけに保存され、誰にも送られません。</p>
+</details>
+<div class="tools">
+  <button id="exRamen">例を見る：ラーメン</button>
+  <button id="exUniv">例を見る：大学</button>
+</div>
+
+<style>
+.card{--k:var(--c1);--kb:var(--b1);background:var(--paper);border-radius:16px;margin:0 0 16px;overflow:hidden;border:1.5px solid var(--kb);box-shadow:0 1px 0 var(--rule)}
+.card header{background:var(--kb);color:var(--k);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.card header .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--k);color:var(--paper);display:grid;place-items:center;font-weight:900;font-size:17px}
+.card header h2{margin:0;font-size:18px;line-height:1.3}
+.card header p{margin:0;font-size:13px;opacity:.9;color:var(--ink)}
+.card .body{padding:4px 16px 18px}
+.s2{--k:var(--c2);--kb:var(--b2)}.s3{--k:var(--c3);--kb:var(--b3)}.s4{--k:var(--c4);--kb:var(--b4)}.s5{--k:var(--c5);--kb:var(--b5)}
+label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:16px 0 6px}
+label .h{flex:none;font-size:12px;font-weight:700;color:var(--k);background:var(--kb);border-radius:6px;padding:1px 8px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--k)}
+input.filled,textarea.filled,select.filled{border-color:color-mix(in srgb,var(--k) 55%,var(--rule))}
+input[data-draft],textarea[data-draft]{color:var(--mute);border-style:dashed;background:var(--kb)}
+input[data-draft]::placeholder,textarea[data-draft]::placeholder{color:var(--mute);opacity:.75}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px}.row input{flex:1}
+.row button{flex:none;font-size:14px;padding:0 12px;color:var(--k);border-color:var(--k);background:var(--kb)}
+.arrow{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--kb);color:var(--k);font-weight:700;line-height:1.6;display:grid;gap:2px}
+.arrow small{font-weight:400;color:var(--mute);font-size:12px}
+.arrow .a{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.arrow .a span{background:var(--paper);color:var(--ink);border-radius:8px;padding:2px 10px;font-weight:700}
+.arrow .a i{font-style:normal;font-size:20px}
+.err{color:var(--c4);font-size:13px;font-weight:700;margin:4px 0 0}
+.err:empty{display:none}
+.multi{display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--mute);transition:all .2s}
+.chip.hit{background:var(--c4);border-color:var(--c4);color:#fff;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+</style>
+<form id="sheet" novalidate>
+  <section class="card s1" id="s1">
+    <header><span class="no">1</span><div><h2>結論を一文で書く</h2><p>一番言いたいことを「○○は△△だ」の形に</p></div></header>
+    <div class="body">
+      <label for="f_theme">テーマ</label>
+      <input id="f_theme" placeholder="今日見たニュース・誰かの意見" enterkeyhint="next">
+      <label for="f_concl">結論 <span class="h">必須</span></label>
+      <input id="f_concl" placeholder="○○は△△だ" enterkeyhint="next">
+      <p class="err" id="e_concl"></p>
+    </div>
+  </section>
+
+  <section class="card s2" id="s2">
+    <header><span class="no">2</span><div><h2>隠れた前提を探す</h2><p>口に出していないが、ないと結論が崩れるもの</p></div></header>
+    <div class="body">
+      <label for="f_why"><span class="h">手順1</span>なぜなら？</label>
+      <input id="f_why" placeholder="なぜなら、〜だから" enterkeyhint="next">
+      <div class="arrow"><small>手順2：矢印でつなぐと…</small><div class="a"><span id="aWhy">理由</span><i>→</i><span id="aCon">結論</span></div></div>
+      <label for="f_prem">この矢印が前提。言葉にすると？ <span class="h">必須</span></label>
+      <div class="row"><input id="f_prem" placeholder="〜なら、必ず〜だ"><button type="button" id="sugPrem">下書き</button></div>
+      <p class="err" id="e_prem"></p>
+      <label><span class="h">手順3</span>本当に、いつも？（例外を3つ）</label>
+      <div class="multi"><input id="f_ex1" placeholder="〜だけかもしれない"><input id="f_ex2" placeholder="〜かもしれない"><input id="f_ex3" placeholder="〜とは限らない"></div>
+      <p class="note">前提の合図。書いた文に入っていると色が付きます。</p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="card s3" id="s3">
+    <header><span class="no">3</span><div><h2>前提を逆にする</h2><p>打ち消して、もし逆ならと考え、1つ調べる</p></div></header>
+    <div class="body">
+      <label for="f_neg"><span class="h">手順1</span>前提を打ち消す <span class="h">必須</span></label>
+      <div class="row"><input id="f_neg" placeholder="〜でも、〜とは限らない"><button type="button" id="sugNeg">下書き</button></div>
+      <p class="err" id="e_neg"></p>
+      <label for="f_if"><span class="h">手順2</span>もし逆なら、何が起きる？</label>
+      <input id="f_if" placeholder="もし逆なら、〜があるかもしれない">
+      <label for="f_check"><span class="h">手順3</span>1つだけ調べること</label>
+      <input id="f_check" placeholder="何を、どこで、1つだけ">
+      <label for="f_res">調べた結果</label>
+      <select id="f_res"><option value="">まだ調べていない</option><option>前提が崩れた（気づき）</option><option>前提は正しかった</option><option>どちらとも言えない</option></select>
+    </div>
+  </section>
+
+  <section class="card s4" id="s4">
+    <header><span class="no">4</span><div><h2>気づきをビジネスに変える</h2><p>「へぇ」で終わらせず、もう一歩。需要は確かめる</p></div></header>
+    <div class="body">
+      <label for="f_hyp">仮説：まだ誰も「良い」と言っていない場所は？</label>
+      <textarea id="f_hyp" placeholder="〜なのに、〜ではほとんど知られていない"></textarea>
+      <label for="f_who">それを知りたい人は誰？</label>
+      <input id="f_who" placeholder="例：〜で困っている人">
+      <label for="f_test">需要の確かめ方（小さく）</label>
+      <input id="f_test" placeholder="例：5人に聞く、検索数を見る、告知して反応を見る">
+      <label>③やらないこと（絞って続けるために）</label>
+      <div class="multi"><input id="f_no1" placeholder="やらないこと1"><input id="f_no2" placeholder="やらないこと2"><input id="f_no3" placeholder="やらないこと3"></div>
+    </div>
+  </section>
+
+  <section class="card s5" id="s5">
+    <header><span class="no">5</span><div><h2>長く続くかを確かめる</h2><p>同じことをしている人を探し、100年の問いにかける</p></div></header>
+    <div class="body">
+      <label for="f_exist"><span class="h">手順1</span>同じことをしている人はいる？</label>
+      <input id="f_exist" placeholder="例：〜というサービスがすでにある">
+      <label for="f_gap"><span class="h">手順2</span>なぜ広がっていない？</label>
+      <textarea id="f_gap" placeholder="値段・届け方・不安・知られていない など"></textarea>
+      <label for="f_y50"><span class="h">手順3</span>この需要は、50年後もある？</label>
+      <input id="f_y50" placeholder="ある（〜は変わらないから）／ない（〜で消えるから）">
+      <label for="f_asset"><span class="h">手順4</span>手段が変わっても、自分に残る資産は？</label>
+      <input id="f_asset" placeholder="例：信頼、顧客とのつながり、地域での評判">
+      <p class="note">手段（アプリ・サービスの形）は変わります。長く残るのは、変わらない需要と、積み上がる資産です。</p>
+    </div>
+  </section>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.dock .sec{font-size:15px;padding:0 4px}.dock .rst{color:var(--c4)}.dock .rst.armed{background:var(--c4);color:#fff;border-color:var(--c4)}
+.dock .pri{font-size:clamp(14px,4vw,17px);padding:0 6px}
+.dock .pri{background:var(--c4);border-color:var(--c4);color:#fff;min-height:50px;font-size:17px}
+.dock .sec{min-height:50px}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:7;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+  <div class="dock"><div class="in">
+    <button type="submit" class="pri">保存する</button>
+    <button type="button" class="sec" id="copyBtn">コピー</button>
+    <button type="button" class="sec rst" id="clearBtn">リセット</button>
+  </div></div>
+</form>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.log{margin-top:28px;background:var(--paper);border-radius:16px;padding:16px;border:1px solid var(--rule)}
+.log h2{margin:0;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stats div{background:var(--b4);color:var(--c4);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700}
+.stats b{display:block;font-size:30px;line-height:1.1;font-weight:900}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:6px 0}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--rule)}
+.dots i.on{background:var(--c3)}
+.dots i.today{outline:2px solid var(--ink);outline-offset:1px}
+.entries{list-style:none;padding:0;margin:14px 0 0}
+.entries li{border-top:1px solid var(--rule);padding:12px 0;display:grid;gap:8px;transition:background .6s}
+.entries li.new{background:var(--b3);border-radius:10px;padding:12px 10px}
+.entries .t{line-height:1.5;font-weight:700}
+.entries .t small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.entries .b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.entries button{min-height:40px;font-size:14px;padding:0 6px}
+.entries button.del{color:var(--c4)}
+.empty{color:var(--mute);font-size:14px}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+.wipe{width:100%;margin-top:12px;color:var(--c4);border-color:var(--rule);font-size:14px}.wipe.armed{background:var(--c4);color:#fff;border-color:var(--c4)}
+</style>
+<section class="log" id="log">
+  <h2>練習ログ</h2>
+  <p class="sub">30日続けると、まわりの「当たり前」が当たり前に見えなくなる。</p>
+  <div class="stats"><div class="st1">連続<b id="streak">0</b>日</div><div class="st2">直近30日<b id="month">0</b>回</div></div>
+  <div class="dots" id="dots" aria-label="直近30日の練習"></div>
+  <ul class="entries" id="entries"></ul>
+  <button type="button" id="wipeBtn" class="wipe">記録をすべて消す</button>
+</section>
+</div>
+
+<style>
+/* ===== 2026-12 リデザイン：ステッカー風。記録（白いカード）と操作バー（黒）を色で分ける ===== */
+:root{--line:light-dark(#16140f,#eeeae4);--hot:#C6F432;--hotInk:#111;--bar:#16140f}
+body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1.2px);background-size:18px 18px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+button{border:2px solid var(--line);border-radius:14px;transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(2px,2px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:2px solid var(--line)}
+.pill{border-width:2px}
+.pill.done{box-shadow:inset 0 0 0 2px var(--paper)}
+h1{letter-spacing:-.02em}
+h1 em{background:linear-gradient(transparent 55%,var(--hot) 55%);color:inherit}
+@media(prefers-color-scheme:dark){h1 em{color:var(--hotInk);background:var(--hot);padding:0 .15em;border-radius:6px}}
+.lead{color:var(--ink);font-size:16px;font-weight:700;line-height:1.65}
+.tag{display:inline-block;margin:6px 6px 0 0;padding:1px 10px;border:2px solid var(--line);border-radius:999px;font-size:13px;background:var(--paper)}
+.truths div{border:2px solid var(--line);border-radius:16px;box-shadow:3px 3px 0 var(--line);color:var(--ink)}
+.truths .on{background:var(--hot);border-color:var(--line);color:var(--hotInk)}
+.truths .on b{color:var(--hotInk)}
+.howto{border:2px solid var(--line);border-radius:16px;box-shadow:3px 3px 0 var(--line)}
+.tools button{box-shadow:3px 3px 0 var(--line);min-height:48px}
+.tools button:active{box-shadow:1px 1px 0 var(--line)}
+.card{border:2px solid var(--line);border-radius:22px;box-shadow:5px 5px 0 var(--line);margin-bottom:22px}
+.card header{border-bottom:2px solid var(--line);padding:14px 16px}
+.card header .no{border:2px solid var(--line);width:38px;height:38px;font-size:19px}
+.card header h2{font-size:19px;font-weight:900}
+input,select,textarea{border:2px solid var(--rule);border-radius:14px}
+input:focus,textarea:focus,select:focus{border-color:var(--line)}
+label .h{border:1.5px solid var(--k)}
+.row button{border-width:2px;box-shadow:2px 2px 0 var(--k)}
+.arrow{border:2px dashed var(--k);border-radius:16px}
+.chip{border-width:2px}
+/* 操作バー：画面に浮かぶ黒いバー。ライムの保存ボタンだけが目立つ */
+.dock{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;background:var(--bar);border:2px solid var(--bar);border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25);backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-color-scheme:dark){.dock{border-color:#55504a}}
+.dock .in{gap:6px}
+.dock .pri{background:var(--hot);border-color:var(--hot);color:var(--hotInk);font-weight:900;border-radius:18px;min-height:52px}
+.dock .sec{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;border-radius:18px;min-height:52px}
+.dock .rst{color:#FF9B8A;border-color:transparent}
+.dock .rst.armed{background:#FF5A46;border-color:#FF5A46;color:#fff}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--hot);color:var(--hotInk);border:2px solid var(--bar)}
+/* 練習ログ：白いカード＋青と紫のタイル。操作バーの黒・ライムとは別の色 */
+.log{margin-top:34px;border:2px solid var(--line);border-radius:22px;box-shadow:5px 5px 0 var(--line);padding:18px}
+.log h2{font-size:22px;font-weight:900}
+.log h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c3);margin-right:8px;vertical-align:middle;border:2px solid var(--line)}
+.stats div{border:2px solid var(--line);border-radius:16px;box-shadow:3px 3px 0 var(--line);color:var(--ink)}
+.stats .st1{background:var(--b1)}.stats .st1 b{color:var(--c1)}
+.stats .st2{background:var(--b2)}.stats .st2 b{color:var(--c2)}
+.stats b{font-size:34px}
+.dots{gap:7px}
+.dots i{border:1.5px solid var(--rule)}
+.dots i.on{background:var(--c3);border-color:var(--line)}
+.entries li{border-top:2px dashed var(--rule)}
+.entries li.new{background:var(--b3);border:2px solid var(--line);border-radius:16px}
+.entries button{border-width:1.5px;border-color:var(--rule);border-radius:12px}
+.entries button.del{border-color:transparent;background:transparent;color:var(--c4)}
+.wipe{border:2px dashed var(--rule);background:transparent;color:var(--mute);font-weight:400}
+.wipe.armed{background:#FF5A46;color:#fff;border:2px solid #FF5A46;font-weight:700}
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=['theme','concl','why','prem','ex1','ex2','ex3','neg','if','check','res','hyp','who','test','no1','no2','no3','exist','gap','y50','asset'];
+const GROUPS={n1:['concl'],n2:['why','prem','ex1'],n3:['neg','if','check'],n4:['hyp','no1'],n5:['exist','y50','asset']};
+const SIG=['普通','当然','みんな','たいてい','はず','昔から','必ず','いつも','絶対'];
+const KEY='premise-note-v1',DRAFT='premise-note-draft-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>s.replace(/^なぜなら[、,]?\s*/,'').replace(/(だ)?から[。！!]?$/,'').replace(/[。！!]$/,'').trim();
+const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let entries=load(KEY)||[];
+const EX={
+ ramen:{theme:'あのラーメン屋は行列ができているから美味しい',concl:'あのラーメン屋は、美味しい',why:'なぜなら、行列ができているから',prem:'行列ができる店は、必ず美味しい',ex1:'席が少ないから並んでいるだけかもしれない',ex2:'SNSで話題になっただけかもしれない',ex3:'並んでいる人と自分の好みが同じとは限らない',neg:'行列ができる店でも、美味しくないことがある',if:'行列のない店にも、隠れた名店があるかもしれない',check:'近所の行列のない店に、一度行ってみる'},
+ univ:{theme:'慶應とマラヤ大学、世界ランキングが上なのは慶應だろう',concl:'慶應の方が、世界ランキングは上だ',why:'なぜなら、マレーシアは発展途上国だから',prem:'途上国の大学は、必ず先進国の大学より下だ',ex1:'国内の評判しか知らないだけかもしれない',ex2:'数年前の情報のままかもしれない',ex3:'「そういうもの」と思い込んでいるだけかもしれない',neg:'途上国の大学でも、先進国より上のことがある',if:'日本人が知らない、すごい大学があるかもしれない',check:'QS世界大学ランキング2027で2校の順位を見る',res:'前提が崩れた（気づき）',hyp:'世界で評価の高い大学が、日本ではほとんど知られていない',who:'留学先や学び直し先を探している人',test:'5人に「マラヤ大学を知っているか」聞いてみる',no1:'いきなり留学ビジネスを始めない',no2:'全世界の大学を調べ尽くそうとしない',no3:'確かめる前にお金をかけない',exist:'世界大学ランキングのサイトや、留学エージェントはすでにある',gap:'情報は英語が中心で、「知らない大学は選ばない」日本人の思い込みまで届いていない',y50:'ある（学び直しや留学先選びは、形を変えても続く）',asset:'「知られていない良い大学」を見つける目と、読者からの信頼'}
+};
+const get=()=>Object.fromEntries(F.map(k=>[k,$('f_'+k).value.trim()]));
+const unDraft=el=>{if(!el.dataset.draft)return;delete el.dataset.draft;if(el.dataset.ph!==undefined){el.placeholder=el.dataset.ph;delete el.dataset.ph}};
+const markDraft=el=>{if(el.tagName!=='SELECT'&&el.value)el.dataset.draft='1'};
+const set=(o,draft)=>{F.forEach(k=>{const el=$('f_'+k);unDraft(el);el.value=o[k]||'';if(draft)markDraft(el)});refresh()};
+$('sheet').addEventListener('focusin',e=>{const el=e.target;if(!el.dataset.draft||el.dataset.ph!==undefined)return;el.dataset.ph=el.placeholder;el.placeholder=el.value;el.value=''});
+$('sheet').addEventListener('focusout',e=>{const el=e.target;if(!el.dataset.draft||el.dataset.ph===undefined)return;if(el.value===''){el.value=el.placeholder;el.placeholder=el.dataset.ph;delete el.dataset.ph}else unDraft(el);refresh()});
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),2200)};
+function refresh(){
+  const v=get();
+  F.forEach(k=>$('f_'+k).classList.toggle('filled',!!v[k]));
+  const mine=k=>v[k]&&!$('f_'+k).dataset.draft;
+  Object.entries(GROUPS).forEach(([id,ks])=>{const d=ks.filter(mine).length;$(id).textContent=d===ks.length?'済':d?d+'/'+ks.length:'';$(id).parentElement.classList.toggle('done',d===ks.length)});
+  $('aWhy').textContent=strip(v.why)||'理由';
+  $('aCon').textContent=v.concl.replace(/[。！!]$/,'')||'結論';
+  const all=[v.theme,v.concl,v.why,v.prem].join(' ');
+  $('chips').innerHTML=SIG.map(s=>'<span class="chip'+(all.includes(s)?' hit':'')+'">'+esc(s)+'</span>').join('');
+  save(DRAFT,{v,d:F.filter(k=>$('f_'+k).dataset.draft)});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'}));
+$('sugPrem').onclick=()=>{const v=get();const w=strip(v.why),c=v.concl.replace(/[。！!]$/,'');if(!w||!c){$('e_prem').textContent='先に「結論」と「なぜなら？」を書いてください';return}const el=$('f_prem');unDraft(el);el.value=w+'なら、必ず'+c.replace(/^.*?は[、,]?/,'');markDraft(el);$('e_prem').textContent='';refresh();toast('下書きを入れました。タップすると消えて書けます')};
+$('sugNeg').onclick=()=>{const p=$('f_prem').value.trim().replace(/[。！!]$/,'');if(!p){$('e_neg').textContent='先に前提を書いてください';return}const el=$('f_neg');unDraft(el);el.value=p.replace('必ず','')+'、とは限らない';markDraft(el);$('e_neg').textContent='';refresh();toast('下書きを入れました。タップすると消えて書けます')};
+$('sheet').addEventListener('input',e=>{if(e.target.value)unDraft(e.target);const id=e.target.id.replace('f_','');if($('e_'+id))$('e_'+id).textContent='';refresh()});
+$('sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const list=[...$('sheet').querySelectorAll('input,textarea,select')];const n=list[list.indexOf(e.target)+1];if(n)n.focus()}});
+$('exRamen').onclick=()=>{set(EX.ramen,true);toast('例を入れました。タップすると消えて書けます')};
+$('exUniv').onclick=()=>{set(EX.univ,true);toast('例を入れました。タップすると消えて書けます')};
+let armed=false;
+const cb=$('clearBtn');
+cb.onclick=()=>{if(!armed){armed=true;cb.textContent='本当に？';cb.classList.add('armed');toast('もう一度押すと、入力欄が全部消えます');setTimeout(()=>{armed=false;cb.textContent='リセット';cb.classList.remove('armed')},3000);return}armed=false;cb.textContent='リセット';cb.classList.remove('armed');set({});$('s1').scrollIntoView({behavior:'smooth'});toast('入力欄を白紙に戻しました')};
+function toText(v,date){
+  const L=(a,b)=>b?a+b+'\n':'';const J=a=>a.filter(Boolean).join('／');
+  return '【前提ひっくり返しノート '+(date||today())+'】\n'+L('テーマ：',v.theme)+L('① 結論：',v.concl)+L('② なぜなら：',v.why)+L('　前提：',v.prem)+L('　本当にいつも？：',J([v.ex1,v.ex2,v.ex3]))+
+  L('③ 打ち消す：',v.neg)+L('　もし逆なら：',v.if)+L('　1つ調べる：',v.check)+L('　結果：',v.res)+
+  L('④ 仮説：',v.hyp)+L('　知りたい人：',v.who)+L('　確かめ方：',v.test)+L('　やらないこと：',J([v.no1,v.no2,v.no3]))+
+  L('⑤ 同じことをしている人：',v.exist)+L('　広がっていない理由：',v.gap)+L('　50年後の需要：',v.y50)+L('　残る資産：',v.asset);
+}
+async function copyText(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='absolute';a.style.left='-9999px';a.style.fontSize='16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+$('copyBtn').onclick=async()=>toast((await copyText(toText(get())))?'コピーしました。LINEやSlackに貼れます':'コピーできませんでした');
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=get();let bad=null;
+  [['concl','結論を一文で書いてください'],['prem','前提を言葉にしてください'],['neg','前提を打ち消してください']].forEach(([k,m])=>{if(!v[k]){$('e_'+k).textContent=m;bad=bad||k}});
+  if(bad){$('f_'+bad).scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('f_'+bad).focus({preventScroll:true}),350);toast('赤い所を書いてから保存してください');return}
+  entries.unshift({id:Date.now(),date:today(),...v});
+  if(!save(KEY,entries)){entries.shift();toast('このブラウザでは保存できません。コピーして残してください');return}
+  renderLog();set({});
+  const li=$('entries').firstElementChild;li.classList.add('new');
+  $('log').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('保存しました。入力欄は白紙に戻りました');
+  setTimeout(()=>li.classList.remove('new'),2500);
+});
+function renderLog(){
+  const days=new Set(entries.map(x=>x.date));const d=new Date();let dots='',m=0;
+  for(let i=29;i>=0;i--){const k=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i));const on=days.has(k);if(on)m++;dots+='<i class="'+(on?'on':'')+(i===0?' today':'')+'" title="'+k+'"></i>'}
+  $('dots').innerHTML=dots;$('month').textContent=m;
+  let s=0;for(let i=0;i<3660;i++){const k=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i));if(days.has(k))s++;else if(i>0)break}
+  $('streak').textContent=s;
+  $('entries').innerHTML=entries.length?entries.map(x=>'<li><div class="t">'+esc(x.concl)+'<small>'+esc(x.date)+'　前提：'+esc(x.prem)+'</small></div><div class="b"><button data-open="'+x.id+'">開く</button><button data-copy="'+x.id+'">コピー</button><button class="del" data-del="'+x.id+'">削除</button></div></li>').join(''):'<li class="empty">まだ記録がありません。上の「例を見る：ラーメン」で流れをつかんでから、今日のテーマで書いてみてください。</li>';
+}
+$('entries').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=+(b.dataset.open||b.dataset.copy||b.dataset.del);const x=entries.find(y=>y.id===id);if(!x)return;
+  if(b.dataset.open){set(x);$('s1').scrollIntoView({behavior:'smooth'});toast(x.date+'の記録を開きました')}
+  if(b.dataset.copy)toast((await copyText(toText(x,x.date)))?'コピーしました':'コピーできませんでした');
+  if(b.dataset.del){if(b.dataset.armed){entries=entries.filter(y=>y.id!==id);save(KEY,entries);renderLog();toast('削除しました')}else{b.dataset.armed='1';b.textContent='本当に削除'}}
+});
+let wArmed=false;const wb=$('wipeBtn');
+wb.onclick=()=>{if(!entries.length){toast('消す記録はありません');return}
+  if(!wArmed){wArmed=true;wb.textContent='本当に全部消す（元に戻せません）';wb.classList.add('armed');setTimeout(()=>{wArmed=false;wb.textContent='記録をすべて消す';wb.classList.remove('armed')},4000);return}
+  wArmed=false;wb.textContent='記録をすべて消す';wb.classList.remove('armed');entries=[];save(KEY,entries);renderLog();toast('記録をすべて消しました')};
+const dr=load(DRAFT);
+if(dr){const v=dr.v||dr,d=new Set(dr.d||[]);const exv=new Set([...Object.values(EX.ramen),...Object.values(EX.univ)]);
+  F.forEach(k=>{const el=$('f_'+k);el.value=v[k]||'';if(d.has(k)||exv.has(el.value))markDraft(el)});refresh()}
+else refresh();
+renderLog();
+}
+</script>
+</body>
+</html>
